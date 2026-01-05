@@ -26,18 +26,22 @@ resource "local_file" "private_key_pem" {
 # }
 
 
-# For each
+#--LIFECYCLE----------------------------
 resource "azurerm_storage_account" "mystorage1" {
+  lifecycle {
+    #create_before_destroy = true
+    #ignore_changes = [ tags ]
+    #replace_triggered_by = [ azurerm_storage_account.mystorage1.id ]
+    prevent_destroy = true
+  }
   for_each                 = var.storage_account_name
   name                     = each.value
   resource_group_name      = data.azurerm_resource_group.example.name
   location                 = data.azurerm_resource_group.example.location # implicit dependency
   account_tier             = "Standard"
-  account_replication_type = "GRS"
+  account_replication_type = "LRS"
 
-tags = {
-  environment = local.common_tags.environment
-}
+tags = local.common_tags
 }
 
 output "resource_group_name" {
